@@ -87,3 +87,6 @@ without the Updates group. Alternative rejected: a second nested menu, which onl
 
 ## Update check on every open (decided 2026-11-28)
 The owner opened the app after a release and saw nothing until he pressed Check now, because the check ran once a day. It now runs each time the app opens or comes to the front, with a 3 minute gap so quick reopening does not repeat the request. GitHub allows 60 unauthenticated requests an hour per address, far above this. A network failure shows nothing. The switch in Settings still turns it off.
+
+## Update card returns on every open (decided 2026-11-28)
+The owner wants to be reminded each time. "Later" hides the card only until the next app open or return, counted by the updater (a counter that changes on every resume), not for the rest of the process. The card stays out of the way while the Updates screen is open.

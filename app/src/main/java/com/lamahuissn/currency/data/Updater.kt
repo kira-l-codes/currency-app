@@ -282,6 +282,10 @@ object UpdateClient {
 /** One place that holds the update state, so a screen turn or leaving the screen does not lose a download. */
 object UpdateController {
     var state by mutableStateOf(UpdateUiState())
+
+    /** Counts app opens and returns: "Later" hides the card only until the next one. */
+    var opens by mutableStateOf(0)
+        private set
         private set
     private val cancel = AtomicBoolean(false)
     @Volatile private var busy = false
@@ -365,6 +369,7 @@ object UpdateController {
 
     /** Back from the "install unknown apps" settings screen: go on if the user allowed it. */
     fun resumed(context: Context) {
+        opens += 1
         if (state.phase == UpdatePhase.NEEDS_PERMISSION && Build.VERSION.SDK_INT >= 26 && context.packageManager.canRequestPackageInstalls()) {
             state = state.copy(phase = UpdatePhase.AVAILABLE)
             install(context)

@@ -33,8 +33,8 @@ android {
         applicationId = "com.lamahuissn.currency"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "1.9.8"
+        versionCode = 29
+        versionName = "1.9.9"
     }
 
     if (!keystoreProperties.isEmpty) {

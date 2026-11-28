@@ -120,7 +120,8 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
     val updates = UpdateController.state
     var updatesOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
-    var bannerHidden by remember { mutableStateOf(false) }
+    var laterAtOpen by remember { mutableStateOf(-1) }
+    val bannerHidden = laterAtOpen == UpdateController.opens
     var updateAuto by remember { mutableStateOf(UpdateStore.auto(appContext)) }
 
     // The sheets keep their last subject while sliding out, so an exit animation has something to
@@ -214,7 +215,7 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
                 UpdateBanner(
                     info = offer,
                     onUpdate = { updatesOpen = true; UpdateController.install(appContext) },
-                    onLater = { bannerHidden = true },
+                    onLater = { laterAtOpen = UpdateController.opens },
                 )
             }
         }
