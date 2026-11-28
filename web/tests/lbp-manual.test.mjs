@@ -56,7 +56,9 @@ test("a saved manual rate loads; a bad one is ignored; turning off restores auto
 test("menu shows the option and the status line says when it is on", async () => {
   const w = boot(); await settle();
   w.document.getElementById("moreMenu").click();
-  assert.match(w.document.getElementById("menuList").textContent, /Manual LBP rate/);
+  assert.match(w.document.getElementById("menuList").textContent, /Settings/);
+  w.document.querySelector("#menuList .menu-item").parentNode.querySelectorAll(".menu-item").forEach((b) => { if (b.textContent.startsWith("Settings")) b.click(); });
+  assert.match(w.document.getElementById("settingsList").textContent, /Manual LBP rate/);
   w.App.state.lbpManual = 90000; w.App.renderAll();
   assert.match(w.document.getElementById("convertSub").textContent, /LBP manual 90,000/);
   w.close();

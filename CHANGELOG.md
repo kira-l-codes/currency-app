@@ -2,6 +2,14 @@
 
 Web version numbers are the ones shown in the app. Android is untouched on 2026-11-26.
 
+## 2026-11-28 — web 2.7 and Android 1.9.7 (a Settings screen, a lighter menu)
+
+- **Settings.** The "..." menu had grown into one pile of switches and commands. It now holds only quick actions (Reorder currencies, Sort A to Z, Sort by value, Refresh rates) and a Settings row.
+- Settings has four groups: Sound (a switch), Lebanese pound rate (a Manual LBP rate switch; when on, a row with the rate, tap to change it), List (Restore default list, now asks first), and Updates (automatic checks, Check now, current version).
+- Switching Manual LBP on asks for the rate; switching it off goes back to the automatic one. Nothing else changed in how the rate works.
+- The web app gets the same split. It has no Updates group: it updates by reloading. Android only: the update card and the Updates sheet stay as they were.
+- Android versionCode 27, web cache v27.
+
 ## 2026-11-28 — Android 1.9.6 (update from inside the app)
 
 - **In-app updates.** Once a day, when the app opens, it asks GitHub whether a newer release exists. If so, a card appears above the bottom nav ("Version X is available", Update, Later), and the list menu has an Updates sheet with release notes, "Download and install", a switch for automatic checks (on by default) and "Check now".

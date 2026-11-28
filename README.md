@@ -25,6 +25,7 @@ screen. Both are free, need no API keys and no account.
   `Match`, `Short` or `Over`. Counts persist, Save writes a history entry, and each currency can have
   a manual street rate.
 - **Updates (Android).** The app asks GitHub once a day (switch in the list menu, Updates) whether a newer release exists, and installs it after one tap on Android's install screen. Nothing else is sent.
+- **Settings.** The "..." menu keeps quick actions only (reorder, sort, refresh). Settings groups sound, the manual LBP rate, restore default list and, on Android, updates.
 - **Honest data.** Stale or offline rates are labelled, never shown as live. A value that cannot be
   known is shown as unknown, not guessed.
 

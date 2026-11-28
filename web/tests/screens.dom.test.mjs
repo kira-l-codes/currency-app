@@ -115,11 +115,15 @@ test("Reorder moves a row to the target's index and Done restores the list", () 
 test("Sound toggles from the menu and is remembered", () => {
   const w = boot(rec());
   try {
-    const label = () => { click(w, "#moreMenu"); return [...w.document.querySelectorAll("#menuList .menu-item")].find((b) => b.textContent.startsWith("Sound")); };
-    assert.ok(label().textContent.startsWith("Sound: on"));
+    const label = () => {
+      click(w, "#moreMenu");
+      click(w, [...w.document.querySelectorAll("#menuList .menu-item")].find((b) => b.textContent.startsWith("Settings")));
+      return [...w.document.querySelectorAll("#settingsList .menu-item")].find((b) => b.textContent.startsWith("Sound effects"));
+    };
+    assert.equal(label().querySelector(".switch").getAttribute("aria-checked"), "true");
     click(w, label());
     assert.equal(w.App.state.soundOn, false);
-    assert.ok(label().textContent.startsWith("Sound: off"));
+    assert.equal(label().querySelector(".switch").getAttribute("aria-checked"), "false");
     assert.equal(JSON.parse(w.localStorage.getItem("currency.web.v2")).sound, false);
   } finally { close(w); }
 });

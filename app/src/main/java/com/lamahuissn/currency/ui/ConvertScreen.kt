@@ -87,6 +87,7 @@ fun ConvertScreen(
     onClearManualLbp: () -> Unit = {},
     updatesLabel: String = "Updates",
     onUpdates: () -> Unit = {},
+    onSettings: () -> Unit = {},
     onSelectTab: (NavTab) -> Unit,
     listState: LazyListState = rememberLazyListState(),
 ) {
@@ -378,25 +379,11 @@ fun ConvertScreen(
                 onDismiss = { menuOpen = false },
                 options = listOf<Pair<String, () -> Unit>>(
                     "Reorder currencies" to { menuOpen = false; reorderMode = true },
-                    if (state.soundOn) {
-                        "Sound: on" to { menuOpen = false; onToggleSound() }
-                    } else {
-                        "Sound: off" to { menuOpen = false; onToggleSound() }
-                    },
-                    (if (state.lbpManual != null) "Manual LBP rate: on" else "Manual LBP rate: off") to
-                        { menuOpen = false; onManualLbp() },
-                    "Sort A → Z" to { menuOpen = false; onSort(false) },
+                    "Sort A \u2192 Z" to { menuOpen = false; onSort(false) },
                     "Sort by value" to { menuOpen = false; onSort(true) },
                     "Refresh rates" to { menuOpen = false; onRefresh() },
-                    updatesLabel to { menuOpen = false; onUpdates() },
-                    "Restore default list" to { menuOpen = false; onReset() },
-                ) + (if (state.lbpManual != null) {
-                    listOf<Pair<String, () -> Unit>>(
-                        "Back to automatic LBP rate" to { menuOpen = false; onClearManualLbp() },
-                    )
-                } else {
-                    emptyList()
-                }),
+                    "Settings" to { menuOpen = false; onSettings() },
+                ),
             )
         }
 

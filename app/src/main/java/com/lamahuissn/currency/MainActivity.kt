@@ -119,6 +119,7 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
     val appContext = LocalContext.current.applicationContext
     val updates = UpdateController.state
     var updatesOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
     var bannerHidden by remember { mutableStateOf(false) }
     var updateAuto by remember { mutableStateOf(UpdateStore.auto(appContext)) }
 
@@ -133,11 +134,12 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
 
     // Back dismisses what is open — sheet first, splash second — and only then leaves the app.
     BackHandler(
-        enabled = splashVisible || updatesOpen || editingLbp || keypadFor != null || addingCurrency || pickingPair != null,
+        enabled = splashVisible || updatesOpen || settingsOpen || editingLbp || keypadFor != null || addingCurrency || pickingPair != null,
     ) {
         when {
             updatesOpen -> updatesOpen = false
             editingLbp -> editingLbp = false
+            settingsOpen -> settingsOpen = false
             keypadFor != null -> keypadFor = null
             addingCurrency -> addingCurrency = false
             pickingPair != null -> pickingPair = null
@@ -172,6 +174,7 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
                     onClearManualLbp = { viewModel.setLbpManual(null) },
                     updatesLabel = if (updates.info != null && updates.phase != UpdatePhase.UP_TO_DATE) "Updates: ${updates.info?.version} available" else "Updates",
                     onUpdates = { updatesOpen = true },
+                    onSettings = { settingsOpen = true },
                     onSelectTab = { selected ->
                         tab = selected
                         if (selected == NavTab.Chart) viewModel.setChartPair(chart.base, chart.quote)
@@ -202,7 +205,7 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
 
         val offer = updates.info
         AnimatedVisibility(
-            visible = offer != null && updates.phase == UpdatePhase.AVAILABLE && !bannerHidden && !updatesOpen && !splashVisible,
+            visible = offer != null && updates.phase == UpdatePhase.AVAILABLE && !bannerHidden && !updatesOpen && !settingsOpen && !splashVisible,
             enter = fadeIn(tween(200)) + slideInVertically(tween(240)) { it / 2 },
             exit = fadeOut(tween(160)),
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 92.dp),
@@ -214,6 +217,26 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
                     onLater = { bannerHidden = true },
                 )
             }
+        }
+
+        AnimatedVisibility(
+            visible = settingsOpen,
+            enter = fadeIn(tween(160)) + slideInHorizontally(tween(240)) { it / 8 },
+            exit = fadeOut(tween(160)),
+        ) {
+            com.lamahuissn.currency.ui.SettingsScreen(
+                soundOn = convert.soundOn, onSound = { viewModel.toggleSound() },
+                lbpManual = convert.lbpManual,
+                onLbpSwitch = { on -> if (on) editingLbp = true else viewModel.setLbpManual(null) },
+                onEditLbp = { editingLbp = true },
+                onRestore = { viewModel.resetTargets() },
+                updates = updates, auto = updateAuto,
+                onAuto = { on -> updateAuto = on; UpdateStore.saveAuto(appContext, on) },
+                onCheck = { UpdateController.check(appContext, manual = true) },
+                onOpenUpdates = { updatesOpen = true },
+                currentVersion = BuildConfig.VERSION_NAME,
+                onBack = { settingsOpen = false },
+            )
         }
 
         if (updatesOpen) {

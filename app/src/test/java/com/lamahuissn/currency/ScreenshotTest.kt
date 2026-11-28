@@ -237,9 +237,9 @@ class ScreenshotTest {
     }
 
     private val offer = com.lamahuissn.currency.data.ReleaseInfo(
-        "1.9.7",
+        "1.9.8",
         "- Update from inside the app, no trip to GitHub\n- A card on the list when a new version is out\n- An Updates sheet in the list menu",
-        "https://github.com/kira-l-codes/currency-app/releases/download/v1.9.7/app-release.apk", 1_526_784, null,
+        "https://github.com/kira-l-codes/currency-app/releases/download/v1.9.8/app-release.apk", 1_526_784, null,
     )
     private val checked = java.time.LocalDateTime.of(2026, 11, 28, 9, 41).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
 
@@ -252,7 +252,7 @@ class ScreenshotTest {
                         onSort = {}, onReset = {}, onRefresh = {}, onToggleSound = {}, onSelectTab = {},
                     )
                     com.lamahuissn.currency.ui.UpdateSheet(
-                        state = state, auto = true, currentVersion = "1.9.6",
+                        state = state, auto = true, currentVersion = "1.9.7",
                         onAuto = {}, onCheck = {}, onInstall = {}, onCancel = {}, onDismiss = {},
                     )
                 }
@@ -284,4 +284,37 @@ class ScreenshotTest {
     @Test fun updatesFound() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.AVAILABLE, offer, lastCheckedMs = checked), "11-updates-found")
     @Test fun updatesDownloading() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.DOWNLOADING, offer, 838_861, 1_526_784, lastCheckedMs = checked), "12-updates-downloading")
     @Test fun updatesUpToDate() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.UP_TO_DATE, null, lastCheckedMs = checked), "13-updates-up-to-date")
+
+    @Test
+    fun settings() {
+        compose.setContent {
+            CurrencyTheme {
+                com.lamahuissn.currency.ui.SettingsScreen(
+                    soundOn = true, onSound = {}, lbpManual = 89_500.0, onLbpSwitch = {}, onEditLbp = {}, onRestore = {},
+                    updates = com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.UP_TO_DATE, null, lastCheckedMs = checked),
+                    auto = true, onAuto = {}, onCheck = {}, onOpenUpdates = {}, currentVersion = "1.9.7", onBack = {},
+                )
+            }
+        }
+        shoot("14-settings")
+    }
+
+    @Test
+    fun menu() {
+        compose.setContent {
+            CurrencyTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    ConvertScreen(
+                        state = convertState(), onRowTap = {}, onAdd = {}, onRemove = {}, onPin = {}, onMove = { _, _ -> },
+                        onSort = {}, onReset = {}, onRefresh = {}, onToggleSound = {}, onSelectTab = {},
+                    )
+                    com.lamahuissn.currency.ui.OptionsSheet(
+                        onDismiss = {},
+                        options = listOf<Pair<String, () -> Unit>>("Reorder currencies" to {}, "Sort A \u2192 Z" to {}, "Sort by value" to {}, "Refresh rates" to {}, "Settings" to {}),
+                    )
+                }
+            }
+        }
+        shoot("15-menu")
+    }
 }

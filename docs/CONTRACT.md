@@ -109,7 +109,8 @@ version written afterwards is what makes every later load unambiguous. It is not
 | banknote ladders per currency are Android's `Banknotes.kt` (20 currencies) | ✅ | ✅ | `parity.dom.test.mjs` reads the Kotlin file |
 | a fresh install: Android's default list (+ gold and silver), nothing pinned, bag USD + LBP | ✅ | ✅ | `parity.dom.test.mjs` |
 | every fiat currency in `CurrencyCatalog.fiat` is listed, with its flag | ✅ | ✅ (existing names and symbols kept) | `parity.dom.test.mjs` |
-| menu: Sort A → Z, Sort by value, Restore default list | ✅ | ✅ | `parity.dom.test.mjs` |
+| menu: Sort A → Z, Sort by value; Settings: Restore default list (asks first), Sound, Manual LBP rate | ✅ | ✅ | `parity.dom.test.mjs`, `screens.dom.test.mjs`, `lbp-manual.test.mjs` |
+| Settings: Updates group | ✅ | n/a (the web reloads) | `UpdateTest` |
 
 ## 7a. Crypto (added web 2.5)
 

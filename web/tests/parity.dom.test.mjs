@@ -201,7 +201,11 @@ test("Sort A to Z and Restore default list in the menu behave like Android's", (
     item("Sort A").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
     assert.deepEqual([...w.App.state.order], ["AED", "EUR", "LBP"]);
     click(w, "#moreMenu");
-    item("Restore default list").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    item("Settings").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    const set = (label) => [...w.document.querySelectorAll("#settingsList .menu-item")].find((b) => b.textContent.startsWith(label));
+    set("Restore default list").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+    assert.deepEqual([...w.App.state.order], ["AED", "EUR", "LBP"], "asks first");
+    set("Restore the default list?").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
     assert.deepEqual([...w.App.state.order], ["LBP","EGP","TRY","EUR","INR","GBP","DKK","BTC","SYP","NGN","SAR"]);
   } finally { close(w); }
 });

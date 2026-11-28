@@ -77,3 +77,10 @@ the same package with a higher version code and the same signing key. Alternativ
 PackageInstaller session (more code, still needs the tap), a Play Store listing, a self-hosted server.
 Versions up to 1.9.5 have no updater, so 1.9.6 is installed by hand once; installed copies must be
 1.9.3 or later, since earlier APKs used a key this repository does not have.
+
+## Settings screen instead of a long menu (decided 2026-11-28)
+The owner found the "..." menu cluttered: switches (Sound, Manual LBP) sat between commands (Sort,
+Refresh, Restore) and every feature added a row. The menu now holds commands only. Switches and
+one-time choices live on a Settings screen in groups: Sound, Lebanese pound rate, List, Updates.
+Restore default list asks before it replaces the list. Web has the same menu and Settings sheet,
+without the Updates group. Alternative rejected: a second nested menu, which only hides the pile.

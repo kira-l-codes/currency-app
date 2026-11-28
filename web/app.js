@@ -7,7 +7,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "web 2.6";
+  const VERSION = "web 2.7";
 
   /* ── catalogue ───────────────────────────────────────────────────────────── */
   const CAT = {
@@ -901,23 +901,7 @@
       list.appendChild(b);
     };
     item("Reorder currencies", "drag to move", () => setReorder(true));
-    item("Sound: " + (state.soundOn ? "on" : "off"), "key and row ticks", () => {
-      state.soundOn = !state.soundOn; saveState(); toast("Sound " + (state.soundOn ? "on" : "off"));
-    });
-    item("Manual LBP rate", lbpManualOn() ? state.lbpManual.toLocaleString("en-US") + " · on" : "off, optional", () => {
-      openKeypad({
-        code: "LBP", title: "LBP per 1 USD", subtitle: "Manual rate",
-        initial: lbpManualOn() ? state.lbpManual : (state.rates.LBP ? Math.round(state.rates.LBP) : 0),
-        mode: "decimal", confirm: "Use this rate",
-        onCommit: (v) => {
-          if (!(v > 0)) { toast("The rate has to be more than zero"); return; }
-          state.lbpManual = v; saveState(); renderAll(); toast("Manual LBP rate on: " + v.toLocaleString("en-US"));
-        },
-      });
-    });
-    if (lbpManualOn()) item("Back to automatic LBP rate", "turn manual off", () => {
-      state.lbpManual = null; saveState(); renderAll(); toast("LBP rate is automatic again");
-    });
+    item("Settings", "sound, LBP rate, list", () => { renderSettings(); sheetOpen("settings"); });
     item("Refresh rates", state.live ? "live" : "cached", () => loadRates());
     item("Add gold and silver", state.order.includes("XAU") ? "in the list" : "spot, by the ounce", () => {
       ["XAU", "XAG"].forEach((c) => { if (!state.order.includes(c)) state.order.push(c); });
@@ -931,15 +915,68 @@
       const val = (c) => { const v = convert(state.amount, state.base, c); return Number.isFinite(v) ? v : 0; };
       state.order = [...state.order].sort((a, b) => val(b) - val(a)); saveState(); renderList(); toast("Sorted by value");
     });
-    item("Restore default list", state.order.length + " rows", () => {
-      state.order = [...ANDROID_TARGETS]; saveState(); renderList(); toast("List restored");
-    });
     item("Install on this phone", "works offline", () => {
       if (installEvent) installEvent.prompt();
       else toast("Browser menu → Add to Home screen");
     });
     item("About", VERSION, () => toast("Rates: open.er-api · gold: gold-api · coins: CoinGecko · chart: ECB"));
   }
+  /* ── settings: what the menu used to mix with commands ──────────────────── */
+  let confirmRestore = false;
+  function renderSettings() {
+    const list = $("settingsList");
+    list.innerHTML = "";
+    const head = (t) => list.appendChild(el("div", "set-head", t));
+    const row = (label, note, value, action, on) => {
+      const b = el("button", "menu-item");
+      b.type = "button";
+      const left = el("span", null, label);
+      if (note) left.appendChild(el("span", "mi2 block", note));
+      b.appendChild(left);
+      if (on !== undefined) {
+        const sw = el("span", "switch" + (on ? " on" : ""));
+        sw.setAttribute("role", "switch");
+        sw.setAttribute("aria-checked", on ? "true" : "false");
+        b.appendChild(sw);
+      } else if (value) b.appendChild(el("span", "mi2", value));
+      b.addEventListener("click", action);
+      list.appendChild(b);
+    };
+    const editLbp = () => openKeypad({
+      code: "LBP", title: "LBP per 1 USD", subtitle: "Manual rate",
+      initial: lbpManualOn() ? state.lbpManual : (state.rates.LBP ? Math.round(state.rates.LBP) : 0),
+      mode: "decimal", confirm: "Use this rate",
+      onCommit: (v) => {
+        if (!(v > 0)) { toast("The rate has to be more than zero"); return; }
+        state.lbpManual = v; saveState(); renderAll(); renderSettings(); toast("Manual LBP rate on: " + v.toLocaleString("en-US"));
+      },
+    });
+    head("Sound");
+    row("Sound effects", "key and row ticks", null, () => {
+      state.soundOn = !state.soundOn; saveState(); renderSettings();
+    }, !!state.soundOn);
+    head("Lebanese pound rate");
+    row("Manual LBP rate", "use your own rate instead of the automatic one", null, () => {
+      if (lbpManualOn()) { state.lbpManual = null; saveState(); renderAll(); renderSettings(); toast("LBP rate is automatic again"); }
+      else editLbp();
+    }, lbpManualOn());
+    if (lbpManualOn()) {
+      row("LBP per USD", "only the Lebanese pound changes", state.lbpManual.toLocaleString("en-US"), editLbp);
+    }
+    head("List");
+    if (!confirmRestore) {
+      row("Restore default list", state.order.length + " rows now", "\u203A", () => { confirmRestore = true; renderSettings(); });
+    } else {
+      row("Restore the default list?", "your own list goes back to the default one", "Restore", () => {
+        confirmRestore = false;
+        state.order = [...ANDROID_TARGETS]; saveState(); renderList(); renderSettings(); toast("List restored");
+      });
+      row("Cancel", null, "", () => { confirmRestore = false; renderSettings(); });
+    }
+    head("About");
+    row("Version", null, VERSION, () => {});
+  }
+  $("settingsClose").addEventListener("click", () => { confirmRestore = false; sheetClose("settings"); });
   $("moreMenu").addEventListener("click", () => { renderMenu(); sheetOpen("menu"); });
   $("menuClose").addEventListener("click", () => sheetClose("menu"));
 
