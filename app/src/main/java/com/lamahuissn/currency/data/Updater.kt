@@ -282,10 +282,10 @@ object UpdateClient {
 /** One place that holds the update state, so a screen turn or leaving the screen does not lose a download. */
 object UpdateController {
     var state by mutableStateOf(UpdateUiState())
+        private set
 
     /** Counts app opens and returns: "Later" hides the card only until the next one. */
     var opens by mutableStateOf(0)
-        private set
         private set
     private val cancel = AtomicBoolean(false)
     @Volatile private var busy = false
