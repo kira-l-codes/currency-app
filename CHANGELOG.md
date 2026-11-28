@@ -2,6 +2,11 @@
 
 Web version numbers are the ones shown in the app. Android is untouched on 2026-11-26.
 
+## 2026-11-28 — Android 1.9.8 (updates show when you open the app)
+
+- **Updates show up when you open the app.** The check now runs every time the app opens (or you come back to it), not once a day, so the "Version X is available" card appears on its own. It waits at least 3 minutes between checks, and says nothing if the network is down. The automatic-check switch in Settings still turns it off.
+- Android only. Android versionCode 28.
+
 ## 2026-11-28 — web 2.7 and Android 1.9.7 (a Settings screen, a lighter menu)
 
 - **Settings.** The "..." menu had grown into one pile of switches and commands. It now holds only quick actions (Reorder currencies, Sort A to Z, Sort by value, Refresh rates) and a Settings row.

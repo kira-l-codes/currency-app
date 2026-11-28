@@ -45,7 +45,8 @@ object UpdateLogic {
     const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
     const val DOWNLOAD_PREFIX = "https://github.com/$REPO/releases/download/"
     const val APK_NAME = "app-release.apk"
-    const val DAY_MS = 24L * 60 * 60 * 1000
+    /** Opening the app checks; a reopen inside this gap does not ask GitHub again. */
+    const val MIN_GAP_MS = 3L * 60 * 1000
     const val MAX_APK_BYTES = 60L * 1024 * 1024
 
     /** "v1.2.0" or "1.2" to numbers; null when it is not a plain dotted version. */
@@ -74,8 +75,8 @@ object UpdateLogic {
         return false
     }
 
-    /** Once a day on app start, never more. */
-    fun due(lastCheckedMs: Long, nowMs: Long): Boolean = lastCheckedMs <= 0L || nowMs - lastCheckedMs >= DAY_MS || nowMs < lastCheckedMs
+    /** Every time the app opens, but not twice within a few minutes. */
+    fun due(lastCheckedMs: Long, nowMs: Long): Boolean = lastCheckedMs <= 0L || nowMs - lastCheckedMs >= MIN_GAP_MS || nowMs < lastCheckedMs
 
     fun parseRelease(json: String): ReleaseInfo? {
         return try {
@@ -285,18 +286,28 @@ object UpdateController {
     private val cancel = AtomicBoolean(false)
     @Volatile private var busy = false
 
-    /** Called when the app opens: clear old downloads, remember the last check, look once a day if allowed. */
+    /** Called when the app opens: clear old downloads, remember the last check, look if allowed. */
     fun start(context: Context) {
         val app = context.applicationContext
         if (state.phase != UpdatePhase.DOWNLOADING) UpdateClient.cleanup(app)
         state = state.copy(lastCheckedMs = UpdateStore.last(app))
-        if (UpdateStore.auto(app) && UpdateLogic.due(state.lastCheckedMs, System.currentTimeMillis())) check(app, manual = false)
+        maybeCheck(app)
+    }
+
+    @Volatile private var lastAttemptMs = 0L
+
+    /** The quiet check on every open (and on coming back to the app): a failure shows nothing. */
+    private fun maybeCheck(app: Context) {
+        val p = state.phase
+        if (p == UpdatePhase.DOWNLOADING || p == UpdatePhase.NEEDS_PERMISSION || p == UpdatePhase.CHECKING) return
+        if (UpdateStore.auto(app) && UpdateLogic.due(maxOf(state.lastCheckedMs, lastAttemptMs), System.currentTimeMillis())) check(app, manual = false)
     }
 
     fun check(context: Context, manual: Boolean) {
         val app = context.applicationContext
         if (busy || state.phase == UpdatePhase.DOWNLOADING) return
         busy = true
+        lastAttemptMs = System.currentTimeMillis()
         if (manual) state = state.copy(phase = UpdatePhase.CHECKING, message = "")
         thread {
             try {
@@ -357,6 +368,8 @@ object UpdateController {
         if (state.phase == UpdatePhase.NEEDS_PERMISSION && Build.VERSION.SDK_INT >= 26 && context.packageManager.canRequestPackageInstalls()) {
             state = state.copy(phase = UpdatePhase.AVAILABLE)
             install(context)
+        } else {
+            maybeCheck(context.applicationContext)
         }
     }
 }

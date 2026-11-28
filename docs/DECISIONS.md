@@ -71,7 +71,7 @@ It changes only LBP. No other currency, saved count or saved table is touched.
 The owner did not want to go back to GitHub for every new version. Android cannot install an app
 silently, so the app downloads the APK and opens the system install screen: one tap on Install, and a
 one-time "Install unknown apps" switch for this app. The check is one request to the GitHub releases
-API at most once a day on app start, on by default with a switch (list menu, Updates). The download
+API on every app open (and when you come back to it), at most once every 3 minutes, on by default with a switch (list menu, Updates). The download
 must come from this repository's releases over https, match the size and SHA-256 GitHub reports, be
 the same package with a higher version code and the same signing key. Alternatives rejected: a
 PackageInstaller session (more code, still needs the tap), a Play Store listing, a self-hosted server.
@@ -84,3 +84,6 @@ Refresh, Restore) and every feature added a row. The menu now holds commands onl
 one-time choices live on a Settings screen in groups: Sound, Lebanese pound rate, List, Updates.
 Restore default list asks before it replaces the list. Web has the same menu and Settings sheet,
 without the Updates group. Alternative rejected: a second nested menu, which only hides the pile.
+
+## Update check on every open (decided 2026-11-28)
+The owner opened the app after a release and saw nothing until he pressed Check now, because the check ran once a day. It now runs each time the app opens or comes to the front, with a 3 minute gap so quick reopening does not repeat the request. GitHub allows 60 unauthenticated requests an hour per address, far above this. A network failure shows nothing. The switch in Settings still turns it off.
