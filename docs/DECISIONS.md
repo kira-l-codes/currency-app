@@ -66,3 +66,14 @@ The owner asked for it after a friend pointed out that the street rate for the L
 from the automatic reference rate. It is a switch, never forced: off by default, one number (LBP per
 USD), shown clearly while on, kept apart from the automatic table so a refresh cannot overwrite it.
 It changes only LBP. No other currency, saved count or saved table is touched.
+
+## In-app updates on Android (decided 2026-11-28)
+The owner did not want to go back to GitHub for every new version. Android cannot install an app
+silently, so the app downloads the APK and opens the system install screen: one tap on Install, and a
+one-time "Install unknown apps" switch for this app. The check is one request to the GitHub releases
+API at most once a day on app start, on by default with a switch (list menu, Updates). The download
+must come from this repository's releases over https, match the size and SHA-256 GitHub reports, be
+the same package with a higher version code and the same signing key. Alternatives rejected: a
+PackageInstaller session (more code, still needs the tap), a Play Store listing, a self-hosted server.
+Versions up to 1.9.5 have no updater, so 1.9.6 is installed by hand once; installed copies must be
+1.9.3 or later, since earlier APKs used a key this repository does not have.

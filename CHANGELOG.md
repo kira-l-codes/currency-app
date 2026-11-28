@@ -2,6 +2,15 @@
 
 Web version numbers are the ones shown in the app. Android is untouched on 2026-11-26.
 
+## 2026-11-28 — Android 1.9.6 (update from inside the app)
+
+- **In-app updates.** Once a day, when the app opens, it asks GitHub whether a newer release exists. If so, a card appears above the bottom nav ("Version X is available", Update, Later), and the list menu has an Updates sheet with release notes, "Download and install", a switch for automatic checks (on by default) and "Check now".
+- The download shows a progress bar and can be cancelled. It is checked (size, SHA-256 from GitHub, package name, newer version, same signing key) before Android's own install screen opens, where one tap on Install finishes it.
+- The first time, Android asks to allow "Install unknown apps" for this app. One switch, once.
+- New permission: install packages. Internet was already used for rates. The update check and download are the only new requests, to GitHub.
+- Android only. The web app updates by reloading. Versions up to 1.9.5 have no updater: install 1.9.6 by hand once.
+- Tests: new `UpdateTest` (versions, release parsing, refused URLs, once-a-day, text). Android versionCode 26.
+
 ## 2026-11-27 — web 2.6 and Android 1.9.5 (optional manual LBP rate)
 
 - **Manual LBP rate, optional.** In the list menu, "Manual LBP rate" takes the number of LBP per 1 USD

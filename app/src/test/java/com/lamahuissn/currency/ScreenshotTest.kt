@@ -27,6 +27,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import java.io.File
 import java.io.FileOutputStream
 
@@ -232,4 +235,53 @@ class ScreenshotTest {
         }
         shoot("05-chart")
     }
+
+    private val offer = com.lamahuissn.currency.data.ReleaseInfo(
+        "1.9.7",
+        "- Update from inside the app, no trip to GitHub\n- A card on the list when a new version is out\n- An Updates sheet in the list menu",
+        "https://github.com/kira-l-codes/currency-app/releases/download/v1.9.7/app-release.apk", 1_526_784, null,
+    )
+    private val checked = java.time.LocalDateTime.of(2026, 11, 28, 9, 41).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    private fun sheet(state: com.lamahuissn.currency.data.UpdateUiState, name: String) {
+        compose.setContent {
+            CurrencyTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    ConvertScreen(
+                        state = convertState(), onRowTap = {}, onAdd = {}, onRemove = {}, onPin = {}, onMove = { _, _ -> },
+                        onSort = {}, onReset = {}, onRefresh = {}, onToggleSound = {}, onSelectTab = {},
+                    )
+                    com.lamahuissn.currency.ui.UpdateSheet(
+                        state = state, auto = true, currentVersion = "1.9.6",
+                        onAuto = {}, onCheck = {}, onInstall = {}, onCancel = {}, onDismiss = {},
+                    )
+                }
+            }
+        }
+        shoot(name)
+    }
+
+    @Test
+    fun updateBanner() {
+        compose.setContent {
+            CurrencyTheme {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    ConvertScreen(
+                        state = convertState(), onRowTap = {}, onAdd = {}, onRemove = {}, onPin = {}, onMove = { _, _ -> },
+                        onSort = {}, onReset = {}, onRefresh = {}, onToggleSound = {}, onSelectTab = {},
+                    )
+                    com.lamahuissn.currency.ui.UpdateBanner(
+                        info = offer, onUpdate = {}, onLater = {},
+                        modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                            .padding(bottom = 112.dp),
+                    )
+                }
+            }
+        }
+        shoot("10-update-banner")
+    }
+
+    @Test fun updatesFound() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.AVAILABLE, offer, lastCheckedMs = checked), "11-updates-found")
+    @Test fun updatesDownloading() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.DOWNLOADING, offer, 838_861, 1_526_784, lastCheckedMs = checked), "12-updates-downloading")
+    @Test fun updatesUpToDate() = sheet(com.lamahuissn.currency.data.UpdateUiState(com.lamahuissn.currency.data.UpdatePhase.UP_TO_DATE, null, lastCheckedMs = checked), "13-updates-up-to-date")
 }

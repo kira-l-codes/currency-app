@@ -85,6 +85,8 @@ fun ConvertScreen(
     onToggleSound: () -> Unit,
     onManualLbp: () -> Unit = {},
     onClearManualLbp: () -> Unit = {},
+    updatesLabel: String = "Updates",
+    onUpdates: () -> Unit = {},
     onSelectTab: (NavTab) -> Unit,
     listState: LazyListState = rememberLazyListState(),
 ) {
@@ -386,6 +388,7 @@ fun ConvertScreen(
                     "Sort A → Z" to { menuOpen = false; onSort(false) },
                     "Sort by value" to { menuOpen = false; onSort(true) },
                     "Refresh rates" to { menuOpen = false; onRefresh() },
+                    updatesLabel to { menuOpen = false; onUpdates() },
                     "Restore default list" to { menuOpen = false; onReset() },
                 ) + (if (state.lbpManual != null) {
                     listOf<Pair<String, () -> Unit>>(

@@ -26,6 +26,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import com.lamahuissn.currency.data.UpdateController
+import com.lamahuissn.currency.data.UpdatePhase
+import com.lamahuissn.currency.data.UpdateStore
+import com.lamahuissn.currency.ui.UpdateBanner
+import com.lamahuissn.currency.ui.UpdateSheet
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lamahuissn.currency.data.CurrencyCatalog
@@ -48,6 +58,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Sfx.init(this)
+        UpdateController.start(applicationContext)
         setContent {
             CurrencyTheme {
                 Root()
@@ -62,6 +73,7 @@ class MainActivity : ComponentActivity() {
      */
     override fun onResume() {
         super.onResume()
+        UpdateController.resumed(this)
         ViewModelProvider(this)[AppViewModel::class.java].startMetalsTicker()
     }
 
@@ -104,6 +116,11 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
     var keypadFor by remember { mutableStateOf<String?>(null) }
     var editingLbp by remember { mutableStateOf(false) }
     var pickingPair by remember { mutableStateOf<String?>(null) }
+    val appContext = LocalContext.current.applicationContext
+    val updates = UpdateController.state
+    var updatesOpen by remember { mutableStateOf(false) }
+    var bannerHidden by remember { mutableStateOf(false) }
+    var updateAuto by remember { mutableStateOf(UpdateStore.auto(appContext)) }
 
     // The sheets keep their last subject while sliding out, so an exit animation has something to
     // draw instead of an empty frame.
@@ -116,9 +133,10 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
 
     // Back dismisses what is open — sheet first, splash second — and only then leaves the app.
     BackHandler(
-        enabled = splashVisible || editingLbp || keypadFor != null || addingCurrency || pickingPair != null,
+        enabled = splashVisible || updatesOpen || editingLbp || keypadFor != null || addingCurrency || pickingPair != null,
     ) {
         when {
+            updatesOpen -> updatesOpen = false
             editingLbp -> editingLbp = false
             keypadFor != null -> keypadFor = null
             addingCurrency -> addingCurrency = false
@@ -152,6 +170,8 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
                     onToggleSound = { viewModel.toggleSound() },
                     onManualLbp = { editingLbp = true },
                     onClearManualLbp = { viewModel.setLbpManual(null) },
+                    updatesLabel = if (updates.info != null && updates.phase != UpdatePhase.UP_TO_DATE) "Updates: ${updates.info?.version} available" else "Updates",
+                    onUpdates = { updatesOpen = true },
                     onSelectTab = { selected ->
                         tab = selected
                         if (selected == NavTab.Chart) viewModel.setChartPair(chart.base, chart.quote)
@@ -178,6 +198,33 @@ private fun Root(viewModel: AppViewModel = viewModel()) {
                     listState = countList,
                 )
             }
+        }
+
+        val offer = updates.info
+        AnimatedVisibility(
+            visible = offer != null && updates.phase == UpdatePhase.AVAILABLE && !bannerHidden && !updatesOpen && !splashVisible,
+            enter = fadeIn(tween(200)) + slideInVertically(tween(240)) { it / 2 },
+            exit = fadeOut(tween(160)),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 92.dp),
+        ) {
+            if (offer != null) {
+                UpdateBanner(
+                    info = offer,
+                    onUpdate = { updatesOpen = true; UpdateController.install(appContext) },
+                    onLater = { bannerHidden = true },
+                )
+            }
+        }
+
+        if (updatesOpen) {
+            UpdateSheet(
+                state = updates, auto = updateAuto, currentVersion = BuildConfig.VERSION_NAME,
+                onAuto = { on -> updateAuto = on; UpdateStore.saveAuto(appContext, on) },
+                onCheck = { UpdateController.check(appContext, manual = true) },
+                onInstall = { UpdateController.install(appContext) },
+                onCancel = { UpdateController.cancelDownload() },
+                onDismiss = { updatesOpen = false },
+            )
         }
 
         if (editingLbp) {
