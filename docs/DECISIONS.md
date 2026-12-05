@@ -90,3 +90,6 @@ The owner opened the app after a release and saw nothing until he pressed Check 
 
 ## Update card returns on every open (decided 2026-11-28)
 The owner wants to be reminded each time. "Later" hides the card only until the next app open or return, counted by the updater (a counter that changes on every resume), not for the rest of the process. The card stays out of the way while the Updates screen is open.
+
+## Currency symbols on web (decided 2026-12-05)
+Web and Android agree on every currency name and on most symbols. They differ on purpose in a few places. Web shows the ISO code where Android shows a symbol for CHF, CLP, COP, IDR, LKR, PKR and for 16 Arabic-script currencies (AED, BDT, BHD, DZD, IQD, IRR, JOD, KWD, LYD, MAD, OMR, QAR, SAR, SDG, TND, YER). The badge rule in CONTRACT.md keeps a three-letter code in place, and codes are clearer than Android's `$` for CLP, COP and ARS, which looks like the US dollar. Web also keeps its own spelling of a few symbols (ARS AR$, MXN MX$, GHS GH₵, SYP S£). The owner agreed to keep all of these (2026-12-05). `names.test.mjs` holds the list: a new difference fails the test until it is added there and here. Platinum and palladium exist on Android only; web has no feed for them yet, deferred.

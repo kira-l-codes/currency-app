@@ -7,7 +7,7 @@
 (() => {
   "use strict";
 
-  const VERSION = "web 2.7";
+  const VERSION = "web 2.8";
 
   /* ── catalogue ───────────────────────────────────────────────────────────── */
   const CAT = {
@@ -23,15 +23,15 @@
     CNY:["Chinese Yuan","¥"],           JPY:["Japanese Yen","¥"],       KRW:["South Korean Won","₩"],
     HKD:["Hong Kong Dollar","HK$"],     SGD:["Singapore Dollar","S$"],  MYR:["Malaysian Ringgit","RM"],
     THB:["Thai Baht","฿"],              IDR:["Indonesian Rupiah","IDR"],PHP:["Philippine Peso","₱"],
-    VND:["Vietnamese Dong","₫"],        AUD:["Australian Dollar","A$"], NZD:["New Zealand Dollar","NZ$"],
+    VND:["Vietnamese Đồng","₫"],        AUD:["Australian Dollar","A$"], NZD:["New Zealand Dollar","NZ$"],
     CAD:["Canadian Dollar","C$"],       BRL:["Brazilian Real","R$"],    MXN:["Mexican Peso","MX$"],
     ARS:["Argentine Peso","AR$"],       CLP:["Chilean Peso","CLP"],     COP:["Colombian Peso","COP"],
     PEN:["Peruvian Sol","S/"],          ZAR:["South African Rand","R"], NGN:["Nigerian Naira","₦"],
     KES:["Kenyan Shilling","KSh"],      GHS:["Ghanaian Cedi","GH₵"],    RUB:["Russian Ruble","₽"],
-    UAH:["Ukrainian Hryvnia","₴"],      PLN:["Polish Zloty","zł"],      CZK:["Czech Koruna","Kč"],
+    UAH:["Ukrainian Hryvnia","₴"],      PLN:["Polish Złoty","zł"],      CZK:["Czech Koruna","Kč"],
     HUF:["Hungarian Forint","Ft"],      RON:["Romanian Leu","lei"],     SEK:["Swedish Krona","kr"],
     NOK:["Norwegian Krone","kr"],       DKK:["Danish Krone","kr"],      CHF:["Swiss Franc","CHF"],
-    ISK:["Icelandic Krona","kr"],       BTC:["Bitcoin","₿"],            ETH:["Ethereum","Ξ"],
+    ISK:["Icelandic Króna","kr"],       BTC:["Bitcoin","₿"],            ETH:["Ethereum","Ξ"],
     /* Android's other fourteen coins (Currencies.kt, same names and symbols). */
     USDT:["Tether","₮"], USDC:["USD Coin","$"], BNB:["BNB","BNB"], SOL:["Solana","SOL"],
     XRP:["XRP","XRP"], ADA:["Cardano","ADA"], DOGE:["Dogecoin","Ð"], TRX:["TRON","TRX"],

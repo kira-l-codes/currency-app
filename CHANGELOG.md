@@ -2,6 +2,12 @@
 
 Web version numbers are the ones shown in the app. Android is untouched on 2026-11-26.
 
+## 2026-12-05 — web 2.8 (three names, and a test that keeps the tables together)
+
+- **Names with their accents.** Web now spells Icelandic Króna, Polish Złoty and Vietnamese Đồng the way Android does.
+- **A test compares the two tables.** `names.test.mjs` reads `Currencies.kt` and the web table and fails if a name or symbol drifts, apart from a short list of differences kept on purpose (see DECISIONS.md). Platinum and palladium are Android only, also listed.
+- Web only. Android is untouched. Web cache v28.
+
 ## 2026-11-28 — Android 1.9.9 (the update card comes back)
 
 - **The update card comes back.** "Later" now hides the card only until the next time you open the app or come back to it. While a newer version exists, the card shows on every open.
